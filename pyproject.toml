@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decloud-git-vault"
+version = "0.1.0"
+description = "Zero-dependency offline pre-push secret gate, sovereign local Git mirror vault, and loopback Forgejo generator."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Real Good Ecom LLC", email = "hello@decloud.sh" }]
+keywords = ["git", "security", "secrets", "backup", "offline", "local-first", "forgejo"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.urls]
+Homepage = "https://decloud.sh"
+Repository = "https://github.com/Real-Good-Ecom/decloud-git-vault"
+
+[project.scripts]
+decloud-git-vault = "decloud_git_vault:main"
+
+[tool.setuptools]
+py-modules = ["decloud_git_vault"]
