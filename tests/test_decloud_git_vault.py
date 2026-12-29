@@ -365,7 +365,9 @@ class TestPrePushHook(unittest.TestCase):
         self.assert_blocked(self.push("origin", "main"))
 
     def test_a_remote_named_under_another_remote_does_not_count_as_already_there(self) -> None:
-        _git(self.repo, "remote", "add", "origin/priv", str(self.bare("priv.git")))
+        # Newer git refuses `remote add` for a nested name, but repositories that already have one still work.
+        _git(self.repo, "config", "remote.origin/priv.url", str(self.bare("priv.git")))
+        _git(self.repo, "config", "remote.origin/priv.fetch", "+refs/heads/*:refs/remotes/origin/priv/*")
         _git(self.repo, "switch", "-c", "topic")
         self.commit("old.txt", LEAK)
         self.assert_pushed(self.push("origin/priv", "topic"))
