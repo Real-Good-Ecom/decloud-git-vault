@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "decloud-git-vault"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-dependency offline pre-push secret gate, sovereign local Git mirror vault, and loopback Forgejo generator."
 readme = "README.md"
 license = { text = "MIT" }

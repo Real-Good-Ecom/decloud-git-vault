@@ -18,13 +18,13 @@ python3 decloud_git_vault.py --help
 ## Quick Start (30 seconds)
 
 ```bash
-# 1. Scan staged + working diffs for accidental secrets and staged .env files
+# 1. Scan uncommitted changes (staged + unstaged) for secrets and staged .env files
 decloud-git-vault scan
 
-# 2. Install a managed pre-push hook (chains safely with any existing hook)
+# 2. Install the pre-push hook, which scans every commit you are about to push
 decloud-git-vault install-hook --hook pre-push
 
-# 3. Mirror this repo into ~/GitVault/<repo>.git (blocked automatically if secrets are detected)
+# 3. Mirror this repo into ~/GitVault/<repo>.git (stops if uncommitted changes hold a secret)
 decloud-git-vault mirror
 
 # 4. Mirror an entire code folder onto an external SSD
@@ -36,6 +36,30 @@ decloud-git-vault status
 # 6. Optional: generate a 127.0.0.1 loopback-only Forgejo + Actions stack
 decloud-git-vault forgejo --out docker-compose.forgejo.yml
 ```
+
+## Upgrading from 0.1.0
+
+**The 0.1.0 pre-push hook did not check commits.** It scanned uncommitted changes only, so a secret that was already
+committed was pushed with a `PASS`. After upgrading, re-run `install-hook` in every repository that has the hook: the
+old hook keeps the old behaviour until you do. Check history you may already have pushed with
+`decloud-git-vault scan --range HEAD`, and rotate any key it finds.
+
+## What the pre-push hook checks
+
+Every commit being pushed, one at a time: the new content of changed files (binary ones too), the commit message,
+tag messages and `.env` files. A key added in one commit and deleted in a later one is still found. A match that was
+already in the previous version of a file the commit touches is not reported again.
+
+It skips commits the destination already has: what that ref points to there now and, when you push to the same
+address you fetch from, what you last fetched. If you push to a different address, the first push of a branch scans
+its whole history. If you point a remote at a new URL, run `git fetch --prune <remote>` before pushing.
+
+It is a pattern check, not a guarantee. It misses secrets that match none of the patterns, files stored through Git
+LFS, submodule contents and encoded or compressed data, and `git push --no-verify` skips it.
+
+The hook goes first in an existing shell hook, so nothing there can exit before the check. A hook that is written
+in another language, is a symlink, or is not executable is left unchanged. If `core.hooksPath` points outside the repository, `install-hook` tells you the line to
+add instead of changing hooks that other repositories share.
 
 ## What It Catches
 
